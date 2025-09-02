@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海外用研筹备排期系统</title>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #f72585;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4cc9f0;
+            --warning-color: #f9c74f;
+            --danger-color: #ef233c;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: #f5f7ff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom-color: var(--primary-color);
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .date-input-section {
+            background: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .date-input-section label {
+            font-weight: bold;
+            min-width: 150px;
+        }
+        
+        input[type="date"], input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: var(--secondary-color);
+        }
+        
+        .btn-success {
+            background: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background: #3aa8d8;
+        }
+        
+        .btn-warning {
+            background: var(--warning-color);
+            color: var(--dark-color);
+        }
+        
+        .btn-warning:hover {
+            background: #e6b422;
+        }
+        
+        .btn-danger {
+            background: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background: #d11a2e;
+        }
+        
+        .timeline {
+            position: relative;
+            margin: 30px 0;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--primary-color);
+        }
+        
+        .timeline-item {
+            margin-bottom: 30px;
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+        }
+        
+        .task-card {
+            background: white;
+            border-left: 3px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .task-title {
+            font-weight: bold;
+            color: var(--secondary-color);
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .task-dates {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 0.9em;
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .task-description {
+            color: #555;
+            margin-top: 10px;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .task-actions button {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .customization-panel {
+            background: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        
+        .customization-panel h3 {
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+        
+        .custom-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+        
+        .custom-item label {
+            min-width: 200px;
+        }
+        
+        input[type="number"] {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 80px;
+        }
+        
+        .add-task-form {
+            background: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .presets-section {
+            margin-top: 20px;
+            background: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .presets-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .preset-input {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .gantt-container {
+            margin: 30px 0;
+            overflow-x: auto;
+        }
+        
+        .gantt-chart {
+            min-width: 100%;
+            width: auto;
+            border-collapse: collapse;
+        }
+        
+        .gantt-chart th, .gantt-chart td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .gantt-chart th {
+            background-color: var(--light-color);
+        }
+        
+        .gantt-bar {
+            height: 20px;
+            background-color: var(--primary-color);
+            border-radius: 3px;
+            position: relative;
+        }
+        
+        .gantt-task-name {
+            position: sticky;
+            left: 0;
+            background-color: white;
+            z-index: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .task-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .task-dates {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .date-input-section {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1 0 auto;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>海外用研筹备排期系统</h1>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="timeline">时间线视图</div>
+            <div class="tab" data-tab="gantt">甘特图</div>
+            <div class="tab" data-tab="management">任务管理</div>
+        </div>
+        
+        <div class="date-input-section">
+            <label for="event-date">测试执行日 (X):</label>
+            <input type="date" id="event-date">
+            <button id="generate-btn">生成排期</button>
+        </div>
+        
+        <div id="timeline-content" class="tab-content active">
+            <div class="timeline" id="timeline">
+                <!-- 时间线内容将通过JavaScript生成 -->
+            </div>
+        </div>
+        
+        <div id="gantt-content" class="tab-content">
+            <div class="gantt-container">
+                <div id="gantt-chart"></div>
+            </div>
+        </div>
+        
+        <div id="management-content" class="tab-content">
+            <div class="add-task-form">
+                <h3>添加新任务</h3>
+                <div class="form-group">
+                    <label for="new-task-title">任务名称</label>
+                    <input type="text" id="new-task-title" placeholder="例如：设备运输">
+                </div>
+                <div class="form-group">
+                    <label for="new-task-desc">任务描述</label>
+                    <textarea id="new-task-desc" placeholder="详细描述此任务的内容和要求"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="new-task-start-days">开始时间 (X-天数)</label>
+                    <input type="number" id="new-task-start-days" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="new-task-end-days">截止时间 (X-天数)</label>
+                    <input type="number" id="new-task-end-days" min="0">
+                </div>
+                <div class="form-actions">
+                    <button id="add-task-btn" class="btn-success">添加任务</button>
+                </div>
+            </div>
+            
+            <div class="presets-section">
+                <h3>预设管理</h3>
+                <input type="text" id="preset-name" class="preset-input" placeholder="输入预设名称">
+                <div class="presets-actions">
+                    <button id="save-preset-btn" class="btn-success">保存当前设置为预设</button>
+                    <button id="load-preset-btn" class="btn-warning">加载预设</button>
+                </div>
+                <div id="presets-list" style="margin-top: 15px;">
+                    <!-- 预设列表将通过JavaScript生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置默认日期为今天
+            const today = new Date();
+            const nextMonth = new Date(today);
+            nextMonth.setMonth(today.getMonth() + 1);
+            
+            const formattedDate = nextMonth.toISOString().split('T')[0];
+            document.getElementById('event-date').value = formattedDate;
+            
+            // 初始化任务数据
+            let tasks = getDefaultTasks();
+            let presets = JSON.parse(localStorage.getItem('researchPresets')) || {};
+            
+            // 标签切换功能
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // 移除所有active类
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // 添加active类到当前标签
+                    tab.classList.add('active');
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-content`).classList.add('active');
+                    
+                    // 如果是甘特图视图，重新渲染
+                    if (tabId === 'gantt') {
+                        renderGanttChart(tasks);
+                    }
+                });
+            });
+            
+            // 初始生成时间表
+            generateTimeline(tasks);
+            renderPresetsList();
+            
+            // 添加事件监听器
+            document.getElementById('generate-btn').addEventListener('click', () => {
+                generateTimeline(tasks);
+                renderGanttChart(tasks);
+            });
+            document.getElementById('add-task-btn').addEventListener('click', addNewTask);
+            document.getElementById('save-preset-btn').addEventListener('click', savePreset);
+            document.getElementById('load-preset-btn').addEventListener('click', loadPreset);
+            
+            // 获取默认任务
+            function getDefaultTasks() {
+                return [
+                    {
+                        id: generateId(),
+                        title: '场地选择',
+                        description: '根据目的城市，选择至少2个符合要求的场地',
+                        startDaysBefore: 40,
+                        endDaysBefore: 33
+                    },
+                    {
+                        id: generateId(),
+                        title: '场地确认',
+                        description: '跑腿现场勘察，确认软硬件条件，决策最终场地',
+                        startDaysBefore: 33,
+                        endDaysBefore: 29
+                    },
+                    {
+                        id: generateId(),
+                        title: '招募需求确认',
+                        description: '与项目组确认本轮招募要求及场次规模',
+                        startDaysBefore: 40,
+                        endDaysBefore: 37
+                    },
+                    {
+                        id: generateId(),
+                        title: '招募发起',
+                        description: '通过合适的渠道发起玩家招募',
+                        startDaysBefore: 33,
+                        endDaysBefore: 7
+                    },
+                    {
+                        id: generateId(),
+                        title: '玩家面试及筛选',
+                        description: '对现阶段已招募到的玩家进行二次确认，筛选出更合适的样本',
+                        startDaysBefore: 26,
+                        endDaysBefore: 7
+                    },
+                    {
+                        id: generateId(),
+                        title: '游戏版本确认及安装测试',
+                        description: '明确本次测试游戏版本，提前安装进测试机跑测',
+                        startDaysBefore: 10,
+                        endDaysBefore: 4
+                    },
+                    {
+                        id: generateId(),
+                        title: '准备用研材料',
+                        description: '根据需求，制作PPT、问卷、提纲等用研材料，并同项目组确认问题及流程',
+                        startDaysBefore: 28,
+                        endDaysBefore: 23
+                    },
+                    {
+                        id: generateId(),
+                        title: '资料本地化',
+                        description: '将本次用研需要的材料本地化为当地语言',
+                        startDaysBefore: 23,
+                        endDaysBefore: 20
+                    },
+                    {
+                        id: generateId(),
+                        title: '兼职、主持人招募',
+                        description: '如有需求，按人员配置提前招募合适的主持人或兼职接待人员',
+                        startDaysBefore: 35,
+                        endDaysBefore: 20
+                    },
+                    {
+                        id: generateId(),
+                        title: '主持人及兼职培训',
+                        description: '安排主持人和兼职接待提前熟悉游戏，培训主持人用研相关任务，并组织线上模拟主持',
+                        startDaysBefore: 21,
+                        endDaysBefore: 14
+                    },
+                    {
+                        id: generateId(),
+                        title: '设备清点及装车',
+                        description: '按清单庆典设备，装车运输',
+                        startDaysBefore: 3,
+                        endDaysBefore: 1
+                    },
+                    {
+                        id: generateId(),
+                        title: '现场布置及彩排',
+                        description: '抵达并检查场地软硬件及环境，卸车并部署设备',
+                        startDaysBefore: 1,
+                        endDaysBefore: 1,
+                        isEventDay: true
+                    }
+                ];
+            }
+            
+            // 生成ID
+            function generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+            
+            // 添加新任务
+            function addNewTask() {
+                const title = document.getElementById('new-task-title').value.trim();
+                const description = document.getElementById('new-task-desc').value.trim();
+                const startDaysBefore = parseInt(document.getElementById('new-task-start-days').value);
+                const endDaysBefore = parseInt(document.getElementById('new-task-end-days').value);
+                
+                if (!title) {
+                    alert('请输入任务名称');
+                    return;
+                }
+                
+                if (isNaN(startDaysBefore) || startDaysBefore < 1) {
+                    alert('请输入有效的开始时间天数');
+                    return;
+                }
+                
+                if (isNaN(endDaysBefore) || endDaysBefore < 0) {
+                    alert('请输入有效的截止时间天数');
+                    return;
+                }
+                
+                if (startDaysBefore < endDaysBefore) {
+                    alert('开始时间必须早于或等于截止时间');
+                    return;
+                }
+                
+                const newTask = {
+                    id: generateId(),
+                    title,
+                    description,
+                    startDaysBefore,
+                    endDaysBefore
+                };
+                
+                tasks.push(newTask);
+                
+                // 重新排序任务（按开始时间降序）
+                tasks.sort((a, b) => b.startDaysBefore - a.startDaysBefore);
+                
+                // 重置表单
+                document.getElementById('new-task-title').value = '';
+                document.getElementById('new-task-desc').value = '';
+                document.getElementById('new-task-start-days').value = '';
+                document.getElementById('new-task-end-days').value = '';
+                
+                // 更新UI
+                generateTimeline(tasks);
+                renderGanttChart(tasks);
+            }
+            
+            // 删除任务
+            function deleteTask(taskId) {
+                if (confirm('确定要删除此任务吗？')) {
+                    tasks = tasks.filter(task => task.id !== taskId);
+                    generateTimeline(tasks);
+                    renderGanttChart(tasks);
+                }
+            }
+            
+            // 编辑任务
+            function editTask(taskId) {
+                const task = tasks.find(t => t.id === taskId);
+                if (!task) return;
+                
+                const newTitle = prompt('请输入新的任务名称', task.title);
+                if (newTitle === null) return;
+                
+                const newDesc = prompt('请输入新的任务描述', task.description);
+                if (newDesc === null) return;
+                
+                const newStartDays = prompt('请输入新的开始时间(X-天数)', task.startDaysBefore);
+                if (newStartDays === null) return;
+                
+                const newEndDays = prompt('请输入新的截止时间(X-天数)', task.endDaysBefore);
+                if (newEndDays === null) return;
+                
+                const startDaysNum = parseInt(newStartDays);
+                const endDaysNum = parseInt(newEndDays);
+                
+                if (isNaN(startDaysNum) || startDaysNum < 1) {
+                    alert('请输入有效的开始天数');
+                    return;
+                }
+                
+                if (isNaN(endDaysNum) || endDaysNum < 0) {
+                    alert('请输入有效的截止天数');
+                    return;
+                }
+                
+                if (startDaysNum < endDaysNum) {
+                    alert('开始时间必须早于或等于截止时间');
+                    return;
+                }
+                
+                task.title = newTitle.trim();
+                task.description = newDesc.trim();
+                task.startDaysBefore = startDaysNum;
+                task.endDaysBefore = endDaysNum;
+                
+                // 重新排序任务
+                tasks.sort((a, b) => b.startDaysBefore - a.startDaysBefore);
+                
+                generateTimeline(tasks);
+                renderGanttChart(tasks);
+            }
+            
+            // 生成时间线
+            function generateTimeline(tasksToUse) {
+                const eventDateInput = document.getElementById('event-date').value;
+                if (!eventDateInput) {
+                    alert('请先选择测试执行日');
+                    return;
+                }
+                
+                const eventDate = new Date(eventDateInput);
+                const timeline = document.getElementById('timeline');
+                timeline.innerHTML = '';
+                
+                // 生成时间线项目
+                tasksToUse.forEach(task => {
+                    const startDate = new Date(eventDate);
+                    startDate.setDate(eventDate.getDate() - task.startDaysBefore);
+                    
+                    const endDate = new Date(eventDate);
+                    endDate.setDate(eventDate.getDate() - task.endDaysBefore);
+                    
+                    // 计算任务持续时间
+                    const durationDays = task.startDaysBefore - task.endDaysBefore + 1;
+                    
+                    const timelineItem = document.createElement('div');
+                    timelineItem.className = 'timeline-item';
+                    
+                    const taskCard = document.createElement('div');
+                    taskCard.className = 'task-card';
+                    
+                    const taskHeader = document.createElement('div');
+                    taskHeader.className = 'task-header';
+                    
+                    const taskTitle = document.createElement('div');
+                    taskTitle.className = 'task-title';
+                    taskTitle.textContent = task.title;
+                    
+                    const taskDates = document.createElement('div');
+                    taskDates.className = 'task-dates';
+                    
+                    if (task.isEventDay) {
+                        taskDates.innerHTML = `
+                            <span>执行日期: ${formatDate(eventDate)}</span>
+                        `;
+                    } else {
+                        taskDates.innerHTML = `
+                            <span>开始: ${formatDate(startDate)}</span>
+                            <span>截止: ${formatDate(endDate)}</span>
+                            <span>时长: ${durationDays}天</span>
+                        `;
+                    }
+                    
+                    const taskDescription = document.createElement('div');
+                    taskDescription.className = 'task-description';
+                    taskDescription.textContent = task.description;
+                    
+                    const taskActions = document.createElement('div');
+                    taskActions.className = 'task-actions';
+                    
+                    if (!task.isEventDay) {
+                        const editBtn = document.createElement('button');
+                        editBtn.className = 'btn-warning';
+                        editBtn.textContent = '编辑';
+                        editBtn.onclick = () => editTask(task.id);
+                        
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.className = 'btn-danger';
+                        deleteBtn.textContent = '删除';
+                        deleteBtn.onclick = () => deleteTask(task.id);
+                        
+                        taskActions.appendChild(editBtn);
+                        taskActions.appendChild(deleteBtn);
+                    }
+                    
+                    taskHeader.appendChild(taskTitle);
+                    taskHeader.appendChild(taskDates);
+                    taskCard.appendChild(taskHeader);
+                    taskCard.appendChild(taskDescription);
+                    if (!task.isEventDay) {
+                        taskCard.appendChild(taskActions);
+                    }
+                    timelineItem.appendChild(taskCard);
+                    timeline.appendChild(timelineItem);
+                });
+            }
+            
+            // 渲染甘特图
+            function renderGanttChart(tasksToUse) {
+                const eventDateInput = document.getElementById('event-date').value;
+                if (!eventDateInput) return;
+                
+                const eventDate = new Date(eventDateInput);
+                const ganttContainer = document.getElementById('gantt-chart');
+                ganttContainer.innerHTML = '';
+                
+                // 获取日期范围
+                let minDate = new Date(eventDate);
+                let maxDate = new Date(eventDate);
+                
+                tasksToUse.forEach(task => {
+                    const startDate = new Date(eventDate);
+                    startDate.setDate(eventDate.getDate() - task.startDaysBefore);
+                    
+                    const endDate = new Date(eventDate);
+                    endDate.setDate(eventDate.getDate() - task.endDaysBefore);
+                    
+                    if (startDate < minDate) minDate = new Date(startDate);
+                    if (endDate > maxDate) maxDate = new Date(endDate);
+                });
+                
+                // 扩展日期范围
+                minDate.setDate(minDate.getDate() - 2);
+                maxDate.setDate(maxDate.getDate() + 2);
+                
+                // 生成日期表头
+                const dateHeader = document.createElement('div');
+                dateHeader.style.display = 'flex';
+                dateHeader.style.marginBottom = '10px';
+                dateHeader.style.marginLeft = '200px'; // 为任务名称留出空间
+                
+                const currentDate = new Date(minDate);
+                while (currentDate <= maxDate) {
+                    const dateCell = document.createElement('div');
+                    dateCell.style.minWidth = '30px';
+                    dateCell.style.textAlign = 'center';
+                    dateCell.style.fontSize = '12px';
+                    dateCell.textContent = formatDateShort(currentDate);
+                    
+                    if (formatDate(currentDate) === formatDate(eventDate)) {
+                        dateCell.style.fontWeight = 'bold';
+                        dateCell.style.color = '#ef233c';
+                    }
+                    
+                    dateHeader.appendChild(dateCell);
+                    currentDate.setDate(currentDate.getDate() + 1);
+                }
+                
+                ganttContainer.appendChild(dateHeader);
+                
+                // 生成甘特图行
+                tasksToUse.forEach(task => {
+                    const startDate = new Date(eventDate);
+                    startDate.setDate(eventDate.getDate() - task.startDaysBefore);
+                    
+                    const endDate = new Date(eventDate);
+                    endDate.setDate(eventDate.getDate() - task.endDaysBefore);
+                    
+                    const row = document.createElement('div');
+                    row.style.display = 'flex';
+                    row.style.marginBottom = '5px';
+                    row.style.alignItems = 'center';
+                    
+                    // 任务名称
+                    const taskName = document.createElement('div');
+                    taskName.style.minWidth = '200px';
+                    taskName.style.paddingRight = '10px';
+                    taskName.style.textAlign = 'right';
+                    taskName.textContent = task.title;
+                    row.appendChild(taskName);
+                    
+                    // 甘特图条
+                    const ganttBarContainer = document.createElement('div');
+                    ganttBarContainer.style.flex = '1';
+                    ganttBarContainer.style.height = '20px';
+                    ganttBarContainer.style.position = 'relative';
+                    ganttBarContainer.style.backgroundColor = '#f0f0f0';
+                    
+                    const daysDiff = Math.ceil((maxDate - minDate) / (1000 * 60 * 60 * 24));
+                    const startOffset = Math.ceil((startDate - minDate) / (1000 * 60 * 60 * 24));
+                    const duration = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+                    
+                    const ganttBar = document.createElement('div');
+                    ganttBar.className = 'gantt-bar';
+                    ganttBar.style.position = 'absolute';
+                    ganttBar.style.left = `${(startOffset / daysDiff) * 100}%`;
+                    ganttBar.style.width = `${(duration / daysDiff) * 100}%`;
+                    ganttBar.style.height = '100%';
+                    ganttBar.style.backgroundColor = task.isEventDay ? '#ef233c' : '#4361ee';
+                    ganttBar.title = `${task.title}: ${formatDate(startDate)} 至 ${formatDate(endDate)}`;
+                    
+                    ganttBarContainer.appendChild(ganttBar);
+                    row.appendChild(ganttBarContainer);
+                    
+                    ganttContainer.appendChild(row);
+                });
+            }
+            
+            // 保存预设
+            function savePreset() {
+                const presetName = document.getElementById('preset-name').value.trim();
+                if (!presetName) {
+                    alert('请输入预设名称');
+                    return;
+                }
+                
+                presets[presetName] = JSON.parse(JSON.stringify(tasks));
+                localStorage.setItem('researchPresets', JSON.stringify(presets));
+                
+                document.getElementById('preset-name').value = '';
+                renderPresetsList();
+                alert(`预设"${presetName}"已保存`);
+            }
+            
+            // 加载预设
+            function loadPreset() {
+                const presetName = document.getElementById('preset-name').value.trim();
+                if (!presetName) {
+                    alert('请输入要加载的预设名称');
+                    return;
+                }
+                
+                if (!presets[presetName]) {
+                    alert(`找不到名为"${presetName}"的预设`);
+                    return;
+                }
+                
+                if (confirm(`确定要加载预设"${presetName}"吗？这将替换当前所有任务。`)) {
+                    tasks = JSON.parse(JSON.stringify(presets[presetName]));
+                    generateTimeline(tasks);
+                    renderGanttChart(tasks);
+                    alert(`预设"${presetName}"已加载`);
+                }
+            }
+            
+            // 渲染预设列表
+            function renderPresetsList() {
+                const presetsList = document.getElementById('presets-list');
+                presetsList.innerHTML = '';
+                
+                if (Object.keys(presets).length === 0) {
+                    presetsList.innerHTML = '<p>暂无保存的预设</p>';
+                    return;
+                }
+                
+                const list = document.createElement('ul');
+                list.style.listStyleType = 'none';
+                
+                Object.keys(presets).forEach(name => {
+                    const item = document.createElement('li');
+                    item.style.marginBottom = '5px';
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = name;
+                    nameSpan.style.marginRight = '10px';
+                    
+                    const loadBtn = document.createElement('button');
+                    loadBtn.className = 'btn-warning';
+                    loadBtn.textContent = '加载';
+                    loadBtn.style.padding = '5px 10px';
+                    loadBtn.style.fontSize = '12px';
+                    loadBtn.onclick = () => {
+                        document.getElementById('preset-name').value = name;
+                        loadPreset();
+                    };
+                    
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn-warning';
+                    editBtn.textContent = '编辑';
+                    editBtn.style.padding = '5px 10px';
+                    editBtn.style.fontSize = '12px';
+                    editBtn.style.marginLeft = '5px';
+                    editBtn.onclick = () => editPreset(name);
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn-danger';
+                    deleteBtn.textContent = '删除';
+                    deleteBtn.style.padding = '5px 10px';
+                    deleteBtn.style.fontSize = '12px';
+                    deleteBtn.style.marginLeft = '5px';
+                    deleteBtn.onclick = () => {
+                        if (confirm(`确定要删除预设"${name}"吗？`)) {
+                            delete presets[name];
+                            localStorage.setItem('researchPresets', JSON.stringify(presets));
+                            renderPresetsList();
+                        }
+                    };
+                    
+                    item.appendChild(nameSpan);
+                    item.appendChild(loadBtn);
+                    item.appendChild(editBtn);
+                    item.appendChild(deleteBtn);
+                    list.appendChild(item);
+                });
+                
+                presetsList.appendChild(list);
+            }
+            
+            // 编辑预设
+            function editPreset(presetName) {
+                const newName = prompt('请输入新的预设名称', presetName);
+                if (newName === null || newName.trim() === '') return;
+                
+                if (newName !== presetName && presets[newName]) {
+                    alert('该预设名称已存在');
+                    return;
+                }
+                
+                const preset = presets[presetName];
+                delete presets[presetName];
+                presets[newName.trim()] = preset;
+                localStorage.setItem('researchPresets', JSON.stringify(presets));
+                renderPresetsList();
+                alert('预设名称已更新');
+            }
+            
+            // 格式化日期
+            function formatDate(date) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            
+            // 格式化短日期
+            function formatDateShort(date) {
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${month}-${day}`;
+            }
+        });
+    </script>
+</body>
+</html>
